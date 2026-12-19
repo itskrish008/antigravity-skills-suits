@@ -1,66 +1,77 @@
-# Suits — Antigravity Skills
+# Suits: Antigravity Skills
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Platform: Google Antigravity](https://img.shields.io/badge/Platform-Google%20Antigravity-4285F4.svg)](https://antigravity.google)
 
-A collection of **Google Antigravity** skills inspired by the TV series ***Suits*** — starting with **Mike Ross**, a whole-codebase architect and token-efficient multi-model swarm orchestrator.
+A collection of **Google Antigravity** skills inspired by the TV series ***Suits***. First up is **Mike Ross**, a pure research and architectural problem-solving swarm skill built to find the strongest possible solution for your codebase.
 
 ---
 
 ## Available Skills
 
-### Mike Ross (`mike-ross`) — Whole-Codebase Architect & Multi-Model Swarm Orchestrator
+### Mike Ross (`mike-ross`) - Whole-Codebase Research & Architecture Swarm
 
-Modeled after Harvey Specter's eidetic associate, **Mike Ross** reads the entire relevant codebase before touching a single line of code, uncovers hidden precedents and legacy traps, protects backward compatibility across previous generations, and designs a future-scalable solution vetted by an independent reviewer.
+Modeled after Harvey Specter's eidetic associate, **Mike Ross** is strictly a research and architecture specialist. Give him a hard problem (broken SEO, scaling bottlenecks, major architecture changes, legacy upgrades, or system expansions) and he will clarify your requirements, investigate the entire relevant codebase, consult his adviser on every tough trade-off, and run a 4-model independent review and testing loop until every single reviewer scores the design **above 9/10**.
 
-#### Why Use Mike Ross?
-- **Read-Only First (Two-Phase Gate)**: Never edits code prematurely. Phase 1 delivers a crisp, evidence-backed **Case Brief** (precedents, backward-compatibility & rollback audit, rejected alternatives, and a file-level blueprint). Phase 2 executes only after your approval.
-- **Shared Thinking-Trace Briefing Document**: Every file visited is logged once in an internal scratch briefing (`<Artifact Directory>/scratch/mike-ross-briefing.md`) with exact `file:line` anchors, observed invariants, causal reasoning, and pinpoint target spots — drastically cutting token burn and eliminating hallucinations.
-- **Main Council + Single Independent Reviewer Loop**: Mike Ross (`gemini-4-neon-high`) collaborates with a Main Council advisor (`claude-opus-5-5-medium`, falling back to `gemini-4-carbon-medium`), then passes the full Thinking-Trace and architecture to a single independent **`gemini-4-neon-xhigh`** reviewer who critiques directly to the Main Council until approved.
-- **Strict Sub-Agent Discipline**: Complex and moderate tasks run on `gemini-4-neon-medium`, boilerplate and routine sweeps run on `gemini-4-hydrogen-xhigh`, **Gemini Argon is strictly banned**, and sub-agents follow strict hub-and-spoke isolation.
+#### Key Principles
+- **Pure Research & Architecture**: Mike never modifies your project files and never writes `.md` files or plan documents on disk. Everything stays clean in chat and on the Antigravity swarm board.
+- **Clarify First**: Before spinning up workers, Mike asks sharp clarifying questions whenever ambiguity could weaken the architecture.
+- **Strict Model Allowlist**: Only the exact models specified below are used, with strict concurrency limits and automatic fallback when Claude Opus 5.5 (Medium) is unavailable.
+- **Isolated Execution vs. Independent Review**: Executer & Researcher sub-agents talk **only** to Mike Ross (no cross-talk). Once research finishes, a completely separate 4-model Independent Reviewer & Tester panel audits the solution, debates directly with each other for speed and accuracy, and delivers batched advice at once.
+- **Strict `> 9/10` Quality Gate**: Every active reviewer must score **strictly greater than 9/10** on every task. If any score is `9/10` or below, Mike loops with his adviser and researchers to fix all batched issues at once and resubmits (with a 4-round deadlock escalation safety valve).
 
 ---
 
-## Architecture & Multi-Model Flow
+## Architecture & Multi-Model Flow (v2.0.0)
 
 ```text
-User <===> Main Council
-           ├── Mike Ross (@coordinator: gemini-4-neon-high)  [Sole user-facing orchestrator]
-           └── @main-advisor: claude-opus-5-5-medium
-                              (fallback: gemini-4-carbon-medium if Opus 5.5 Medium unavailable)
-                    │
-                    ├── Shared Internal Thinking-Trace Document
-                    │   <Artifact Directory>/scratch/mike-ross-briefing.md
-                    │   (Files visited, exact file:line observations, decision trace, pinpoint spots)
-                    │
-                    ├── Sub-Agent Council (STRICT hub-and-spoke — NO worker-to-worker chat)
-                    │   ├── worker-complex-* (gemini-4-neon-medium)    [Complex & moderate tasks]
-                    │   └── worker-routine-* (gemini-4-hydrogen-xhigh) [Boilerplate, routine, web/sweeps]
-                    │   ❌ STRICTLY BANNED: ALL Gemini Argon models
-                    │
-                    └── Independent Reviewer (SINGLE agent — reads Briefing Doc directly)
-                        └── independent-reviewer (gemini-4-neon-xhigh) [Exactly 1]
-                              └── Sends critique directly to Main Council
-                                  (@coordinator + @main-advisor) until APPROVED
+User <===> Main Orchestrator [MO]: Mike Ross (gemini-4-neon-high)
+              │   • Only agent talking to User
+              │   • Clarifies requirements first, makes every final decision
+              │
+              ├── Main Adviser [MA]: main-adviser (claude-opus-5-5-medium) [Max 1]
+              │     • Consulted on every moderate or tough decision
+              │     • Talks ONLY with MO
+              │     └── Fallback Adviser [FA]: fallback-adviser (gemini-4-carbon-medium) [Max 1]
+              │           • Used ONLY when claude-opus-5-5-medium is unavailable
+              │
+              ├── Executer & Researcher (STRICT hub-and-spoke: ONLY talk to MO, NO internal chat)
+              │     ├── Tier 1 (Toughest & Moderate++):
+              │     │     gemini-4-neon-low | gemini-4-neon-medium      [Max 2 at a single time]
+              │     └── Tier 2 (Moderate, Easy & Testing/Diagnostic Commands):
+              │           gemini-helium-low | medium | high             [Max 2 at a single time]
+              │
+              └── Independent Reviewer & Tester Panel (NO connection to Executer & Researcher)
+                    ┌──────────────── direct peer debate & scoring ────────────────┐
+                    ├── reviewer-carbon (gemini-4-carbon-medium)  [Max 1]          │
+                    ├── reviewer-helium (gemini-helium-xhigh)     [Max 1]          │
+                    ├── reviewer-neon   (gemini-4-neon-high)      [Max 1]          │
+                    └── reviewer-opus   (claude-opus-5-5-medium)  [Max 1, skip if  │
+                    │                    unavailable -> run with other 3]          │
+                    └────── batched advice at once + > 9/10 gate to MO ────────────┘
 ```
 
-| Tier | Roster Name | Exact Model ID | Role | Cap |
+| Layer | Roster Name | Exact Model IDs | Cap | Specialty |
 | :--- | :--- | :--- | :--- | :--- |
-| **Main Council** | `coordinator` (Mike Ross) | `gemini-4-neon-high` | Sole user interface, demand framing, decomposition, Briefing Doc owner, synthesis, verification | 1 |
-| **Main Council** | `main-advisor` | `claude-opus-5-5-medium` *(fallback: `gemini-4-carbon-medium`)* | High-signal architectural partner; audits Thinking Trace & co-resolves reviewer feedback | 0–1 |
-| **Sub-Agent** | `worker-complex-*` | `gemini-4-neon-medium` | Complex & moderate work: databases, security, guardrails, architecture, compatibility, tests | Dynamic |
-| **Sub-Agent** | `worker-routine-*` | `gemini-4-hydrogen-xhigh` | Boilerplate, routine edits, rapid repo sweeps, caller inventories, web/docs lookups | Dynamic |
-| **Independent Reviewer** | `independent-reviewer` | `gemini-4-neon-xhigh` | Sole independent critic; audits Briefing Doc & critiques directly to Main Council | **1** |
+| **Main Orchestrator** | `coordinator` (Mike Ross) | `gemini-4-neon-high` | 1 | Sole user dialogue, clarifying questions, decomposition, final decisions, final answer |
+| **Main Adviser** | `main-adviser` | `claude-opus-5-5-medium` | Max 1 | Consulted on every moderate or tough decision with ifs, buts, or trade-offs |
+| **Fallback Adviser** | `fallback-adviser` | `gemini-4-carbon-medium` | Max 1 | Used only when `claude-opus-5-5-medium` is unavailable or out of quota |
+| **Executer & Researcher (Tier 1)** | `researcher-neon-1..2` | `gemini-4-neon-low`, `gemini-4-neon-medium` | **Max 2** | Toughest & Moderate++ research: architecture, databases, security, guardrails, complex root causes |
+| **Executer & Researcher (Tier 2)** | `researcher-helium-1..2` | `gemini-helium-low`, `gemini-helium-medium`, `gemini-helium-high` | **Max 2** | Moderate/easy research, web searches, and read-only testing/diagnostic command execution |
+| **Independent Reviewer 1** | `reviewer-carbon` | `gemini-4-carbon-medium` | **Max 1** | Independent architecture & compatibility review and scoring |
+| **Independent Reviewer 2** | `reviewer-helium` | `gemini-helium-xhigh` | **Max 1** | Deep edge-case & diagnostic verification review and scoring |
+| **Independent Reviewer 3** | `reviewer-neon` | `gemini-4-neon-high` | **Max 1** | Systems design, scaling & guardrail review and scoring |
+| **Independent Reviewer 4** | `reviewer-opus` | `claude-opus-5-5-medium` | **Max 1** | Adversarial trade-off & risk review (omitted cleanly if Opus is unavailable) |
+
+*No other models are permitted anywhere in the skill.*
 
 ---
 
 ## Installation
 
-Choose whichever installation method fits your workflow:
-
 ### Option 1: Install Globally as an Antigravity Plugin *(Recommended)*
 
-Installing as a plugin bundles **both** the `mike-ross` skill (`/mike-ross`) and the always-on `"Hey Mike"` trigger rule (`rules/AGENTS.md`) automatically across all workspaces.
+Installing as a plugin bundles both the `mike-ross` skill (`/mike-ross`) and the automatic `"Hey Mike"` trigger rule (`rules/AGENTS.md`) across all workspaces.
 
 **Using the Antigravity CLI (`agy`):**
 ```bash
@@ -78,11 +89,7 @@ agy plugin install https://github.com/itskrish008/antigravity-skills-suits
   git clone https://github.com/itskrish008/antigravity-skills-suits.git "$HOME\.gemini\config\plugins\antigravity-skills-suits"
   ```
 
----
-
 ### Option 2: Install Globally as a Standalone Skill
-
-Copy `skills/mike-ross/` into your global Antigravity skills folder:
 
 - **macOS / Linux:**
   ```bash
@@ -97,13 +104,9 @@ Copy `skills/mike-ross/` into your global Antigravity skills folder:
   Copy-Item -Recurse -Force "$env:TEMP\antigravity-skills-suits\skills\mike-ross" "$HOME\.gemini\config\skills\"
   ```
 
-**(Optional — Guaranteed `"Hey Mike"` Trigger):** Append the contents of [`rules/AGENTS.md`](./rules/AGENTS.md) to `~/.gemini/config/GEMINI.md` so starting any conversation with `"Hey Mike"` always triggers the skill deterministically.
-
----
+*(Optional: Append [`rules/AGENTS.md`](./rules/AGENTS.md) to `~/.gemini/config/GEMINI.md` so `"Hey Mike"` always triggers the skill deterministically.)*
 
 ### Option 3: Install for a Single Project (Workspace Scope)
-
-Copy `skills/mike-ross/` into `.agents/skills/mike-ross/` inside your project repository and commit it so your whole team gets it automatically:
 
 ```bash
 mkdir -p .agents/skills
@@ -114,21 +117,23 @@ cp -r path/to/antigravity-skills-suits/skills/mike-ross .agents/skills/
 
 ## How to Use
 
-Open any conversation in Antigravity and start with either the slash command or natural greeting:
+Open any conversation in Antigravity and start with either:
 
 - **Slash command:**
   ```text
-  /mike-ross Analyze our authentication and session layer and design a zero-downtime migration to multi-tenant RBAC.
+  /mike-ross Investigate why our SEO rankings dropped after the Next.js App Router migration and design the cleanest fix.
   ```
-- **Natural-language trigger:**
+- **Natural trigger:**
   ```text
-  Hey Mike, inspect the entire billing module and propose the cleanest, backward-compatible way to support usage-based pricing at 10x scale.
+  Hey Mike, we need to scale our order pipeline 10x without breaking v1 API clients. Research the codebase and bring me the best architecture.
   ```
 
 ### What Happens Next
-1. **Phase 1 (Read-Only Analysis & Review)**: Mike switches to `gemini-4-neon-high`, maps the repo, dispatches lean non-overlapping recon sub-agents to build the internal Thinking-Trace Briefing Document, consults `main-advisor`, passes the design through `independent-reviewer` (`gemini-4-neon-xhigh`) until `VERDICT: APPROVED`, and presents one structured **Case Brief** (`The Brief`, `Codebase Precedents & Hidden Constraints`, `Backward-Compatibility & Migration Audit`, `The Winning Strategy`, and `File-Level Implementation Blueprint`).
-2. **Approval Gate**: Mike pauses and asks whether you want to proceed, adjust any trade-off, or stop at the blueprint.
-3. **Phase 2 (Pinpoint Execution)**: Once approved, workers jump straight to the exact `file:line` targets documented in the Briefing Document, Mike inspects every diff and runs tests himself, cleans up workers, and delivers one synthesized summary.
+1. **Clarify**: Mike switches to `gemini-4-neon-high`, checks your repo layout, and asks sharp clarifying questions if any requirement or trade-off is open.
+2. **Research**: Mike dispatches non-overlapping Executer & Researcher sub-agents (max 2 Neon Low/Medium, max 2 Helium Low/Medium/High) in strict hub-and-spoke isolation to inspect code, verify root causes, and run read-only diagnostics/tests, then kills them.
+3. **Advise**: Mike consults his Main Adviser (`claude-opus-5-5-medium`, fallback `gemini-4-carbon-medium`) on every moderate or tough decision and finalizes a candidate architecture.
+4. **Independent Review Loop (`> 9/10` Gate)**: Mike spawns the 4-model Independent Reviewer & Tester panel (`gemini-4-carbon-medium`, `gemini-helium-xhigh`, `gemini-4-neon-high`, `claude-opus-5-5-medium`). They verify claims, debate directly with each other, and return batched advice at once with scores out of 10. If any reviewer scores `<= 9/10` on any task, Mike refines the solution and loops until every active reviewer exceeds `9/10` (escalating clearly if still deadlocked after 4 rounds).
+5. **Final Delivery**: Mike kills all swarm agents and presents one complete, verified architectural blueprint directly in chat, without touching your code or writing any `.md` files.
 
 ---
 
@@ -136,7 +141,7 @@ Open any conversation in Antigravity and start with either the slash command or 
 
 ```text
 antigravity-skills-suits/
-├── plugin.json                                     # Antigravity plugin manifest
+├── plugin.json                                     # Antigravity plugin manifest (v2.0.0)
 ├── README.md                                       # Documentation & install guide
 ├── LICENSE                                         # MIT License
 ├── .agents/
@@ -145,19 +150,18 @@ antigravity-skills-suits/
 │   └── AGENTS.md                                   # "Hey Mike" / "/mike-ross" trigger rule
 └── skills/
     └── mike-ross/
-        ├── SKILL.md                                # Main Mike Ross skill playbook
+        ├── SKILL.md                                # Main Mike Ross v2.0.0 playbook
         └── references/
-            ├── briefing-template.md                # Shared Thinking-Trace Briefing Doc template
-            └── audit-checklists.md                 # Precedent, compatibility, scaling & security lenses
+            └── audit-checklists.md                 # Precedent, compatibility, scaling, SEO, security & >9/10 rubric
 ```
 
 ---
 
-## Roadmap — The Suits Cast
+## Roadmap: The Suits Cast
 
 | Character | Specialty | Status |
 | :--- | :--- | :--- |
-| **Mike Ross** (`mike-ross`) | Whole-codebase research, architectural blueprint, compatibility & scaling, multi-model swarm orchestrator | Available |
+| **Mike Ross** (`mike-ross`) | Pure whole-codebase research, architecture design & 4-model `> 9/10` review swarm | Available (v2.0.0) |
 | **Harvey Specter** | High-stakes executive closer & decisive end-to-end delivery | Planned |
 | **Louis Litt** | Meticulous code, security, performance & test-coverage auditor | Planned |
 | **Donna Paulsen** | Context, memory, communication & workflow anticipation | Planned |
@@ -167,8 +171,8 @@ antigravity-skills-suits/
 
 ## Contributing
 
-Issues, PRs, and ideas for new *Suits* skills or refinements to `mike-ross` are welcome! Please keep skills aligned with the [Google Antigravity Skills specification](https://antigravity.google/docs/skills.md).
+Issues, PRs, and ideas for new *Suits* skills or improvements to `mike-ross` are welcome. Please keep skills aligned with the [Google Antigravity Skills specification](https://antigravity.google/docs/skills.md).
 
 ## License
 
-MIT © 2026 Krish — see [LICENSE](./LICENSE).
+MIT (c) 2026 Krish. See [LICENSE](./LICENSE).
